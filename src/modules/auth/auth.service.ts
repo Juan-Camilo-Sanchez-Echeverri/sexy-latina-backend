@@ -10,8 +10,6 @@ import { bcryptAdapter } from '@common/adapters';
 
 import { Status } from '@common/enums';
 
-import { DateHelper } from '@common/helpers';
-
 import { EmailRequestService } from '@modules/email-request/email-request.service';
 import { UsersService } from '@modules/users/users.service';
 import { UserDocument } from '@modules/users/schemas/user.schema';
@@ -85,13 +83,9 @@ export class AuthService {
 
     if (!user) throw new UnauthorizedException(AuthErrors.EMAIL_NOT_FOUND);
 
-    const currentDate = DateHelper.getCurrentDate();
-    const expiresIn = DateHelper.add(currentDate, 10, 'minutes');
-
     await this.emailRequestService.create({
       email,
       type: 'recoverPassword',
-      expiresIn,
       name: user.name || '',
     });
 
@@ -111,7 +105,6 @@ export class AuthService {
       email,
       token,
       type: 'recoverPassword',
-      name: user.name || '',
     });
 
     await this.usersService.update(String(user._id), {
@@ -163,7 +156,6 @@ export class AuthService {
       email,
       token,
       type: 'activeAccount',
-      name: user.name || '',
     });
 
     await this.usersService.updateStatus(String(user._id), Status.ACTIVE);
@@ -185,13 +177,9 @@ export class AuthService {
       });
     }
 
-    const currentDate = DateHelper.getCurrentDate();
-    const expiresIn = DateHelper.add(currentDate, 1, 'hour');
-
     await this.emailRequestService.create({
       email,
       type: 'activeAccount',
-      expiresIn,
       name: user.name || '',
     });
 

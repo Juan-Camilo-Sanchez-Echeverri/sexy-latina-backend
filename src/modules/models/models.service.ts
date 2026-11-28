@@ -125,11 +125,23 @@ export class ModelsService implements ICrudService<ModelDocument> {
       where.user = { $in: userIds };
     }
 
-    return where as QueryFilter<ModelDocument>;
+    return where;
   }
 
   async findOneById(id: string): Promise<ModelDocument> {
     const model = await this.modelsRepository.findOneById(id);
+
+    if (!model) throw new NotFoundException(ModelsErrors.MODEL_NOT_FOUND);
+
+    return this.populateModel(model);
+  }
+
+  async findPublicById(id: string): Promise<ModelDocument> {
+    const model = await this.modelsRepository.findOne({
+      _id: id,
+      verified: true,
+      isActive: true,
+    });
 
     if (!model) throw new NotFoundException(ModelsErrors.MODEL_NOT_FOUND);
 

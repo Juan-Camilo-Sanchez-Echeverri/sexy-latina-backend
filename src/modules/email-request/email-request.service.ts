@@ -60,7 +60,7 @@ export class EmailRequestService {
   ) {}
 
   async create(data: EmailRequestDto) {
-    const { email, type, expiresIn, name } = data;
+    const { email, type, name } = data;
 
     const token = this.generateToken();
 
@@ -73,6 +73,11 @@ export class EmailRequestService {
       this.validateCooldown(typeRequest);
     }
 
+    const expiresIn =
+      type === 'recoverPassword'
+        ? DateHelper.add(DateHelper.getCurrentDate(), 10, 'minutes')
+        : DateHelper.add(DateHelper.getCurrentDate(), 1, 'hour');
+
     const update = {
       $set: {
         [`requests.${type}.token`]: token,
@@ -82,12 +87,12 @@ export class EmailRequestService {
       $inc: { [`requests.${type}.attempts`]: 1 },
     };
 
-    await this.sendEmail(type, { email, token, name });
-
     await this.emailRequestRepository.findOneAndUpdate({ email }, update, {
       new: true,
       upsert: true,
     });
+
+    await this.sendEmail(type, { email, token, name });
   }
 
   async validate(validateEmailRequest: ValidateEmailRequest) {
@@ -147,6 +152,12 @@ export class EmailRequestService {
 
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT, { name: 'cleanExpiredRequests' })
   async cleanExpiredRequests() {
-    await this.emailRequestRepository.deleteMany({});
+    const now = DateHelper.getCurrentDate();
+    await this.emailRequestRepository.deleteMany({
+      $or: [
+        { 'requests.recoverPassword.expiresIn': { $lte: now } },
+        { 'requests.activeAccount.expiresIn': { $lte: now } },
+      ],
+    });
   }
 }

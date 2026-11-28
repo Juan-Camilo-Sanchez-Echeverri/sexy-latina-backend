@@ -1,5 +1,14 @@
-import { EmailRequestDto } from './email-request.dto';
+import { IsEmail, IsIn, IsString } from 'class-validator';
 
-export type ValidateEmailRequest = Omit<EmailRequestDto, 'expiresIn'> & {
-  token: string;
-};
+import type { TypeRequest } from '../types/type-request';
+
+export class ValidateEmailRequest {
+  @IsEmail()
+  email!: string;
+
+  @IsIn(['recoverPassword', 'activeAccount'])
+  type!: TypeRequest;
+
+  @IsString()
+  token!: string;
+}

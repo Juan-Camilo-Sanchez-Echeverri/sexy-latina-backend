@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import { ClientSession, PopulateOptions } from 'mongoose';
+import { ClientSession } from 'mongoose';
 
 import { envs } from '@configs';
 
@@ -21,8 +21,6 @@ import { UsersErrors } from './errors/users.errors';
 
 @Injectable()
 export class UsersService implements ICrudService<UserDocument> {
-  private readonly pathsPopulate: PopulateOptions[] = [];
-
   async onModuleInit() {
     const existingUser = await this.usersRepository.findOne({});
 
@@ -59,26 +57,19 @@ export class UsersService implements ICrudService<UserDocument> {
       session,
     );
 
-    const populatedUser = await this.populateUser(newUser);
+    await this.eventEmitter.emitAsync(Events.USER_CREATED, newUser);
 
-    await this.eventEmitter.emitAsync(Events.USER_CREATED, populatedUser);
-
-    return populatedUser;
+    return newUser;
   }
 
   async findPaginate(filter: FilterUsersDto) {
     return await this.usersRepository.findPaginate(filter, {
-      populate: this.pathsPopulate,
       sort: { createdAt: -1 },
     });
   }
 
   async findByQuery(filter: FilterUsersDto['data']) {
-    return await this.usersRepository.find(
-      filter,
-      {},
-      { populate: this.pathsPopulate },
-    );
+    return await this.usersRepository.find(filter, {});
   }
 
   async findOneById(id: string): Promise<UserDocument> {
@@ -89,7 +80,7 @@ export class UsersService implements ICrudService<UserDocument> {
 
     if (!user) throw new NotFoundException(UsersErrors.USER_NOT_FOUND);
 
-    return this.populateUser(user);
+    return user;
   }
 
   async findOneBy(query: FilterUsersDto['data']): Promise<UserDocument | null> {
@@ -111,7 +102,7 @@ export class UsersService implements ICrudService<UserDocument> {
 
     if (!updatedUser) throw new NotFoundException(UsersErrors.USER_NOT_FOUND);
 
-    return this.populateUser(updatedUser);
+    return updatedUser;
   }
 
   async remove(id: string): Promise<UserDocument> {
@@ -143,10 +134,6 @@ export class UsersService implements ICrudService<UserDocument> {
 
     if (!updatedUser) throw new NotFoundException(UsersErrors.USER_NOT_FOUND);
 
-    return this.populateUser(updatedUser);
-  }
-
-  private async populateUser(doc: UserDocument): Promise<UserDocument> {
-    return doc.populate(this.pathsPopulate);
+    return updatedUser;
   }
 }

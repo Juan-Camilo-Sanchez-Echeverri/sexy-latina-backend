@@ -67,6 +67,9 @@ export class User extends BaseSchema {
 
 export const UserSchema = SchemaFactory.createForClass(User);
 
+UserSchema.index({ status: 1 });
+UserSchema.index({ roles: 1 });
+
 UserSchema.set('toJSON', {
   transform: (_doc, ret) => {
     const result = { ...ret };

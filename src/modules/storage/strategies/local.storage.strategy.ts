@@ -23,7 +23,7 @@ export class LocalStrategy implements IStorageStrategy {
       ? folder.replace(/^\/+/, '')
       : generateFileNameAndPath(ext, folder);
 
-    const fullPath = path.join(this.baseDirectory, relPath);
+    const fullPath = this.resolveSafePath(relPath);
 
     await fs.mkdir(path.dirname(fullPath), { recursive: true });
 
@@ -34,14 +34,26 @@ export class LocalStrategy implements IStorageStrategy {
     return `/${relPath}`;
   }
 
+  private resolveSafePath(inputPath: string): string {
+    const resolved = path.resolve(this.baseDirectory, inputPath);
+    if (!resolved.startsWith(this.baseDirectory)) {
+      throw new Error(`Path traversal detected: ${inputPath}`);
+    }
+    return resolved;
+  }
+
   async deleteFile(pathFile: string): Promise<void> {
-    const fullPath = path.join(this.baseDirectory, pathFile);
-    await fs.unlink(fullPath).catch(() => {});
+    const fullPath = this.resolveSafePath(pathFile);
+    try {
+      await fs.unlink(fullPath);
+    } catch (err) {
+      console.error(`Failed to delete file: ${fullPath}`, err);
+    }
   }
 
   async exists(filePath: string): Promise<boolean> {
     try {
-      const absolutePath = path.join(this.baseDirectory, filePath);
+      const absolutePath = this.resolveSafePath(filePath);
       await fs.access(absolutePath, fs.constants.F_OK | fs.constants.R_OK);
       return true;
     } catch {
@@ -50,16 +62,15 @@ export class LocalStrategy implements IStorageStrategy {
   }
 
   async deleteFolder(pathFolder: string): Promise<void> {
-    const absolutePath = path.join(this.baseDirectory, pathFolder);
-    const directoryPath = path.dirname(absolutePath);
+    const absolutePath = this.resolveSafePath(pathFolder);
 
     try {
-      await fs.rm(directoryPath, { recursive: true, force: true });
+      await fs.rm(absolutePath, { recursive: true, force: true });
     } catch {
       console.error(
-        `rm failed for ${directoryPath}. Falling back to manual delete.`,
+        `rm failed for ${absolutePath}. Falling back to manual delete.`,
       );
-      await this.deleteFolderRecursive(directoryPath);
+      await this.deleteFolderRecursive(absolutePath);
     }
   }
 

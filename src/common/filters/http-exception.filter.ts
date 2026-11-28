@@ -21,10 +21,7 @@ import { LogService } from '@modules/log/log.service';
 export class HttpExceptionFilter implements ExceptionFilter {
   constructor(private readonly logService: LogService) {}
 
-  async catch(
-    exception: Error | HttpException,
-    host: ArgumentsHost,
-  ): Promise<Response> {
+  catch(exception: Error | HttpException, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
@@ -35,13 +32,15 @@ export class HttpExceptionFilter implements ExceptionFilter {
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
     const isInternalServerError = Math.floor(status / 100) === 5;
-    const isProdEnvironment = envs.nodeEnv !== ExecModes.LOCAL;
+    const isProduction = envs.nodeEnv === ExecModes.PROD;
 
-    if (isInternalServerError && isProdEnvironment) {
-      await this.logService.sendDiscordLog(request, status, exception);
+    if (isInternalServerError && isProduction) {
+      this.logService
+        .sendDiscordLog(request, status, exception)
+        .catch((err: Error) => this.logService.errorLog(err));
     }
 
-    if (isInternalServerError || !isProdEnvironment) {
+    if (isInternalServerError || !isProduction) {
       this.logService.errorLog(exception);
     }
 
@@ -60,7 +59,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       message,
     };
 
-    return response.status(status).json(responseBody);
+    response.status(status).json(responseBody);
   }
 
   private resolveMessage(

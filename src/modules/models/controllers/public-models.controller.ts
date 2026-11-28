@@ -54,6 +54,6 @@ export class PublicModelsController {
   @ApiOkResponseWrapper(ModelResponse, { isPaginate: false })
   @ApiNotFoundResponseWrapper(ModelsErrors.MODEL_NOT_FOUND)
   async findOne(@Param('id') id: string) {
-    return await this.modelsService.findOneById(id);
+    return await this.modelsService.findPublicById(id);
   }
 }

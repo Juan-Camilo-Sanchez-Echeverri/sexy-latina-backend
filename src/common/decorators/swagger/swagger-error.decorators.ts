@@ -8,13 +8,11 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
-import { SchemaObject } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
-
 import { ServiceError } from '../../responses';
 
 import { AuthErrors } from '@modules/auth/errors/auth.errors';
 
-const DETAILS_SCHEMA: SchemaObject = {
+const DETAILS_SCHEMA = {
   type: 'object',
   additionalProperties: {
     type: 'array',
@@ -22,7 +20,7 @@ const DETAILS_SCHEMA: SchemaObject = {
   },
 };
 
-const ERROR_SCHEMA: SchemaObject = {
+const ERROR_SCHEMA = {
   type: 'object',
   properties: {
     code: { type: 'string' },

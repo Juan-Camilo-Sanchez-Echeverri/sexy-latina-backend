@@ -56,7 +56,9 @@ const envSchema = joi
     FRONT_PUBLIC_URL: joi.string().uri().required(),
     ALLOWED_ORIGINS: joi.array().items(joi.string().uri()).required(),
 
-    JWT_SECRET: joi.string().required(),
+    JWT_SECRET: joi.string().min(32).required().messages({
+      'string.min': 'JWT_SECRET must be at least 32 characters long',
+    }),
     JWT_EXPIRATION: joi.string().required(),
 
     USER_NOTIFICATIONS: joi.string().required(),

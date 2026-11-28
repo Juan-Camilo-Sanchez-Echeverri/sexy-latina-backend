@@ -13,28 +13,35 @@ import { envs } from '@configs';
 @Injectable()
 export class LogService {
   private readonly discordWebhookUrl = envs.discordWebhookUrl;
+  private readonly fileLogger: ReturnType<typeof createLogger>;
 
-  constructor(private readonly httpService: HttpService) {}
+  constructor(private readonly httpService: HttpService) {
+    this.fileLogger = createLogger({
+      transports: [
+        new transports.File({
+          filename: `logs/${LogService.getLogFilename()}-info.log`,
+          format: format.combine(
+            format.json(),
+            format.printf((info) => JSON.stringify(info.message)),
+          ),
+        }),
+      ],
+    });
+  }
 
   logger = new Logger('', { timestamp: true });
 
-  saveFileLog(req: Request, res: Response): void {
+  private static getLogFilename(): string {
     const date = new Date();
-    const formattedDate = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
 
-    const fileErrorTransport = new transports.File({
-      filename: `logs/${formattedDate}-info.log`,
-      format: format.combine(
-        format.json(),
-        format.printf((info) => JSON.stringify(info.message)),
-      ),
-    });
-
-    const logger = createLogger({ transports: [fileErrorTransport] });
-
-    const messageLog = `Method: ${req.method},Time: ${date.toLocaleString()}, Path: ${req.path}, Status: ${res.statusCode}`;
-
-    logger.info(messageLog);
+  saveFileLog(req: Request, res: Response): void {
+    const messageLog = `Method: ${req.method},Time: ${new Date().toISOString()}, Path: ${req.path}, Status: ${res.statusCode}`;
+    this.fileLogger.info(messageLog);
   }
 
   errorLog(exception: Error) {
@@ -43,7 +50,6 @@ export class LogService {
 
   async sendDiscordLog(req: Request, status: HttpStatus, exception: Error) {
     const referer = req.headers.referer || 'N/A';
-    const authorization = req.headers.authorization || 'N/A';
     const platform = String(req.headers['sec-ch-ua-platform'] || 'N/A');
 
     const message = {
@@ -53,9 +59,9 @@ export class LogService {
       \nStatus: ${status}
       \nError: ${exception.message}
       \nStack: ${exception.stack}
-      \nHeaders:\nReferer: ${referer}\nAuthorization: ${authorization}\nPlatform: ${platform}
+      \nHeaders:\nReferer: ${referer}\nPlatform: ${platform}
       \nBody: ${JSON.stringify(req.body)}\n\`\`\``,
-      username: `Short URL - ${envs.nodeEnv}`,
+      username: `${envs.nodeEnv} - ${envs.frontPublicUrl}`,
     };
 
     try {

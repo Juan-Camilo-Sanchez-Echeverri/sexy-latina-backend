@@ -87,7 +87,9 @@ export class AuthGuard implements CanActivate {
   }
 
   private async checkUserValid(payload: PayloadToken): Promise<UserDocument> {
-    const user = await this.usersService.findOneById(payload.sub);
+    const user = await this.usersService.findOneBy({ _id: payload.sub });
+
+    if (!user) throw new UnauthorizedException(AuthErrors.USER_NOT_FOUND);
 
     if (user.status === Status.INACTIVE) {
       throw new UnauthorizedException(AuthErrors.USER_INACTIVE);

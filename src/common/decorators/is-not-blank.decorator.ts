@@ -10,12 +10,11 @@ export function IsNotBlank(validationOptions?: ValidationOptions) {
       validator: {
         validate(value: unknown): boolean {
           if (typeof value !== 'string') return false;
-          const valueTrim = value.replace(/ /g, '');
-          if (valueTrim === '') return false;
+          if (value.trim().length === 0) return false;
           return true;
         },
         defaultMessage() {
-          return `${propertyName} should not be empty and is string`;
+          return `${propertyName} should not be blank`;
         },
       },
     });

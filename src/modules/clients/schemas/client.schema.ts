@@ -63,3 +63,7 @@ export class Client extends BaseSchema {
 }
 
 export const ClientSchema = SchemaFactory.createForClass(Client);
+
+ClientSchema.index({ city: 1 });
+ClientSchema.index({ state: 1 });
+ClientSchema.index({ country: 1 });

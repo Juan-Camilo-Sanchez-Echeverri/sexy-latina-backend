@@ -38,9 +38,9 @@ export class StorageService {
     return strategyInstance.deleteFolder(pathFolder);
   }
 
-  getFileUrl(pathFile: string): string {
-    this.logAction('Get file URL', pathFile, 'local');
-    return this.localStrategy.getFileUrl(pathFile);
+  getFileUrl(pathFile: string, strategy: StorageStrategy = 'local'): string {
+    this.logAction('Get file URL', pathFile, strategy);
+    return this.getStrategy(strategy).getFileUrl(pathFile);
   }
 
   private getStrategy(strategy: StorageStrategy): IStorageStrategy {

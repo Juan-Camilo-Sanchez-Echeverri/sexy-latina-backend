@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 
 import { Status, Events } from '@common/enums';
-import { DateHelper } from '@common/helpers';
 import type { UserDocument } from '@modules/users/schemas/user.schema';
 import { EmailRequestService } from '@modules/email-request/email-request.service';
 
@@ -16,14 +15,10 @@ export class UserListener {
       return;
     }
 
-    const currentDate = DateHelper.getCurrentDate();
-    const expiresIn = DateHelper.add(currentDate, 1, 'hour');
-
     await this.emailRequestService.create({
       email: user.email,
       name: user.name || '',
       type: 'activeAccount',
-      expiresIn,
     });
   }
 }

@@ -37,8 +37,8 @@ export class DateHelper {
   }
 
   static formatDateAndTime(date: Date): { date: string; time: string } {
-    const formattedDate = dayjs(date).format('DD/MM/YYYY');
-    const formattedTime = dayjs(date).format('hh:mm A');
+    const formattedDate = dayjs.utc(date).format('DD/MM/YYYY');
+    const formattedTime = dayjs.utc(date).format('hh:mm A');
     return { date: formattedDate, time: formattedTime };
   }
 }

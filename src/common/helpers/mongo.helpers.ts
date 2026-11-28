@@ -62,6 +62,4 @@ export function validateMongo<T>(
 }
 
 export type PopulatedEntity<T, K extends keyof T = keyof T> =
-  | Types.ObjectId
-  | Pick<T, K>
-  | null;
+  Types.ObjectId | Pick<T, K> | null;

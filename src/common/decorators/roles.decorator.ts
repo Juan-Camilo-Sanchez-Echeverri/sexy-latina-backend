@@ -8,7 +8,7 @@ type RolesValues = (keyof typeof UserRole)[];
 export const Roles = (...roles: RolesValues): CustomDecorator<string> => {
   const resolvedRoles = roles.map((role) => UserRole[role]);
 
-  return SetMetadata(ROLES_KEY, [UserRole.ADMIN, ...resolvedRoles]);
+  return SetMetadata(ROLES_KEY, resolvedRoles);
 };
 
 export const AllRoles = (): CustomDecorator<string> => {

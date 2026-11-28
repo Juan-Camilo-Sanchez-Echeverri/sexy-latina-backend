@@ -12,7 +12,10 @@ describe('RegisterService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         RegisterService,
-        { provide: getConnectionToken(), useValue: { startSession: jest.fn() } },
+        {
+          provide: getConnectionToken(),
+          useValue: { startSession: jest.fn() },
+        },
         { provide: UsersService, useValue: {} },
         { provide: ModelsService, useValue: {} },
         { provide: ClientsService, useValue: {} },

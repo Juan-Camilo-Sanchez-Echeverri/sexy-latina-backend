@@ -18,14 +18,17 @@ import { NotificationType } from '../enums/notification-type.enum';
 export class EmailProvider implements INotificationProvider<EmailPayload> {
   readonly type = NotificationType.EMAIL;
   private readonly logger = new Logger(EmailProvider.name);
+  private readonly transporter: nodemailer.Transporter;
+
+  constructor() {
+    this.transporter = nodemailer.createTransport({
+      ...emailConfig.smtp,
+      secure: true,
+    });
+  }
 
   async send(payload: EmailPayload): Promise<boolean> {
     try {
-      const transporter = nodemailer.createTransport({
-        ...emailConfig.smtp,
-        secure: true,
-      });
-
       const mailOptions: Options = {
         from: emailConfig.smtp.auth.user,
         to: payload.to,
@@ -33,9 +36,7 @@ export class EmailProvider implements INotificationProvider<EmailPayload> {
         html: payload.html,
       };
 
-      const response = await transporter.sendMail(mailOptions);
-
-      this.logger.debug(`Response: ${JSON.stringify(response)}`);
+      await this.transporter.sendMail(mailOptions);
 
       return true;
     } catch (error) {
